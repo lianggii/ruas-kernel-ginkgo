@@ -1,0 +1,7 @@
+/out/
+/logs/
+/dist/
+/vendor-upstream/
+/configs/signing_key.pem
+/kernel/.git/
+/anykernel/AnyKernel3/.git/
