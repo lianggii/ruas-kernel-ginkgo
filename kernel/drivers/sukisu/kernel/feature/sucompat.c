@@ -25,9 +25,9 @@
 #ifdef CONFIG_KSU_SUSFS
 #include <linux/susfs_def.h>
 #include <linux/namei.h>
-#include "selinux/selinux.h"
 #include "objsec.h"
 #endif // #ifdef CONFIG_KSU_SUSFS
+#include "selinux/selinux.h"
 
 #include "arch.h"
 #include "policy/allowlist.h"
@@ -397,12 +397,10 @@ static inline void ksu_handle_execveat_init(const char **filename_ptr, void *arg
 
     if (current->pid != 1 && is_init(current_cred())) {
         if (unlikely(strcmp(filename, KSUD_PATH) == 0)) {
-            pr_info("hook_manager: escape to root for init executing ksud: %d\n", current->pid);
             escape_to_root_for_init();
         }
 #if !defined(CONFIG_KSU_TRACEPOINT_HOOK)
         else if (likely(strstr(filename, "/app_process") == NULL && strstr(filename, "/adbd") == NULL)) {
-            pr_info("mark no sucompat checks for pid: '%d', exec: '%s'\n", current->pid, filename);
 
             if (!ksu_is_current_proc_unprivillege())
                 ksu_set_current_proc_unprivillege();
@@ -434,15 +432,11 @@ int ksu_handle_execve_common(int *fd, const char **filename_ptr, void *argv, voi
 
     // We only care AT_FDCWD & flags = 0
     // check int* fd and int* flags, because they might NOT ptr
-    // Who exactly is so fond of type casting that even wrote it into the old version of documentation?
-    // our fs/exec.c hooks pass flags as NULL and fd either as a real
-    // pointer to AT_FDCWD or as the raw (int *)AT_FDCWD value
-    if (flags) {
-        if (*fd != AT_FDCWD || *flags != 0)
-            return -EINVAL;
-    } else if (fd != (int *)AT_FDCWD && *fd != AT_FDCWD) {
+    // our fs/exec.c hook passes &fd/&flags, while older compat callers may pass raw/NULL values
+    if (fd != (int *)AT_FDCWD && *fd != AT_FDCWD)
         return -EINVAL;
-    }
+    if (flags && *flags != 0)
+        return -EINVAL;
 
     filename = *filename_ptr;
     ksu_handle_execveat_init(filename_ptr, argv, envp);
@@ -513,7 +507,6 @@ int ksu_handle_post_execveat_sucompat(int *fd, struct filename **filename_ptr, v
 #endif
 #endif
 
-// kernels < 6.1 pass a raw const char __user **, not struct filename **
 #if defined(CONFIG_KSU_SUSFS) && LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
 int ksu_handle_faccessat(int *dfd, struct filename **filename, int *mode, int *__unused_flags)
 {
@@ -588,7 +581,6 @@ int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int *mode,
 }
 #endif
 
-// kernels < 6.1 pass a raw const char __user **, not struct filename **
 #if defined(CONFIG_KSU_SUSFS) && LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
 int ksu_handle_stat(int *dfd, struct filename **filename, int *flags)
 {
@@ -672,7 +664,7 @@ int ksu_handle_stat(int *dfd, const char __user **filename_user, int *flags)
 
     return 0;
 }
-#endif // #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
+#endif // CONFIG_KSU_SUSFS && >= 6.1
 
 // dead code: devpts handling
 int __maybe_unused ksu_handle_devpts(struct inode *inode)

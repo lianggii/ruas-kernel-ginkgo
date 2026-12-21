@@ -5,7 +5,7 @@ set -euo pipefail
 
 WS="$(cd "$(dirname "$0")" && pwd)"
 VARIANT="${1:?Usage: package.sh vanilla|ksu-next|bakasu}"
-VERSION="v1.0"
+VERSION="v1.1"
 STAMP="$(date +%Y%m%d)"
 OUT="$WS/out/$VARIANT"
 AK="$WS/anykernel/AnyKernel3"
@@ -14,15 +14,15 @@ mkdir -p "$ZIPDIR"
 
 case "$VARIANT" in
   vanilla)
-    PRETTY="RUAS ginkgo v1.0 vanilla"
+    PRETTY="RUAS ginkgo v1.1 vanilla"
     ZIP="ruas-ginkgo-$VERSION-vanilla-$STAMP.zip"
     ;;
   ksu-next)
-    PRETTY="RUAS ginkgo v1.0 KernelSU Next + SUSFS"
+    PRETTY="RUAS ginkgo v1.1 KernelSU Next + SUSFS"
     ZIP="ruas-ginkgo-$VERSION-ksu-next-$STAMP.zip"
     ;;
   bakasu)
-    PRETTY="RUAS ginkgo v1.0 BakaSU + SUSFS"
+    PRETTY="RUAS ginkgo v1.1 BakaSU + SUSFS"
     ZIP="ruas-ginkgo-$VERSION-bakasu-$STAMP.zip"
     ;;
   *) echo "Unknown variant $VARIANT" >&2; exit 1;;
