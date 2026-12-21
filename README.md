@@ -7,7 +7,7 @@ Three flashable AnyKernel3 variants:
 
 | Variant | Zip | Root | Notes |
 |---|---|---|---|
-| `vanilla` | `ruas-ginkgo-v1.0-vanilla-*.zip` | None | Default; used by BlissROM ginkgo (unchanged in v1.1) |
+| `vanilla` | `ruas-ginkgo-v1.1-vanilla-*.zip` | None | Default; no root (byte-identical to the v1.0 vanilla build, renamed only) |
 | `ksu-next` | `ruas-ginkgo-v1.1-ksu-next-*.zip` | KernelSU Next | Manual Hook + SUSFS; UAPI 7 backport |
 | `bakasu` | `ruas-ginkgo-v1.1-bakasu-*.zip` | BakaSU | Manual Hook + SUSFS; upstream BakaSU main/UAPI 7 |
 
@@ -31,7 +31,9 @@ Leica APK.
     notifications (from KernelSU Next upstream commit `8dfaea1c`) into the
     legacy manual-hook + SUSFS tree, reporting kernel version `33767` and tag
     `v3.4.2-uapi7`.
-  - **`vanilla`** — unchanged from v1.0; keep using the v1.0 ZIP.
+  - **`vanilla`** — unchanged from v1.0; the v1.1 vanilla ZIP is byte-identical
+    to the v1.0 vanilla ZIP and only renamed, so all three variants sit under
+    the same release.
 
 ## Build
 
