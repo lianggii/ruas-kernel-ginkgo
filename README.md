@@ -1,19 +1,19 @@
 # RUAS Kernel — ginkgo (Xiaomi Redmi Note 8)
 
-Kernel custom untuk **Xiaomi Redmi Note 8 (`ginkgo`)** berbasis LineageOS
+Custom kernel for **Xiaomi Redmi Note 8 (`ginkgo`)** based on LineageOS
 `android_kernel_xiaomi_sm6125` (`lineage-24.0`, Linux `4.14.357`).
 
-Tiga varian flashable AnyKernel3:
+Three flashable AnyKernel3 variants:
 
-| Varian | Zip | Root | Keterangan |
+| Variant | Zip | Root | Notes |
 |---|---|---|---|
-| `vanilla` | `ruas-ginkgo-v1.0-vanilla-*.zip` | Tidak ada | Default; dipakai BlissROM ginkgo |
+| `vanilla` | `ruas-ginkgo-v1.0-vanilla-*.zip` | None | Default; used by BlissROM ginkgo |
 | `ksu-next` | `ruas-ginkgo-v1.0-ksu-next-*.zip` | KernelSU Next | Manual Hook + SUSFS |
 | `bakasu` | `ruas-ginkgo-v1.0-bakasu-*.zip` | BakaSU | Manual Hook + SUSFS |
 
-Semua varian membawa patch kamera **CPP/CCI** (stabilitas IOMMU CPP dan
-race CCI init/release). Patch tersebut ada di kernel, bukan hanya di APK
-Leica.
+All variants include the **CPP/CCI** camera patches (CPP IOMMU stability and
+CCI init/release race). These patches live in the kernel, not only in the
+Leica APK.
 
 ## Build
 
@@ -26,32 +26,34 @@ Leica.
 ./package.sh bakasu
 ```
 
-Output zip: `dist/`.
+Zip output: `dist/`.
 
-Toolchain mengikuti BlissROM: AOSP clang `clang-r596125`, `LLVM=1`,
-ThinLTO, paralelisme penuh (`-j$(getconf _NPROCESSORS_ONLN)`), tanpa cap `-j4`.
+The toolchain matches the BlissROM build: AOSP clang `clang-r596125`,
+`LLVM=1`, ThinLTO, full parallelism (`-j$(getconf _NPROCESSORS_ONLN)`),
+without any `-j4` cap.
 
 ## Flash
 
-- AnyKernel3, target partisi `boot` (`/dev/block/bootdevice/by-name/boot`).
-- A-only (bukan A/B slot).
-- Cocok untuk `ginkgo` dan `willow`.
-- Tidak menyentuh `vbmeta` / `dtbo`.
-- Module `.ko` dipasang ke `/vendor/lib/modules` (vermagic harus cocok
-  dengan ROM; pakai zip yang sama dengan varian kernel yang di-flash).
+- AnyKernel3, targets the `boot` partition
+  (`/dev/block/bootdevice/by-name/boot`).
+- A-only (not A/B slots).
+- Compatible with `ginkgo` and `willow`.
+- Does not touch `vbmeta` / `dtbo`.
+- `.ko` modules are installed to `/vendor/lib/modules` (vermagic must match
+  the ROM; use the zip matching the kernel variant being flashed).
 
-## Catatan SUSFS / KSU
+## SUSFS / KSU Notes
 
-Integrasi KernelSU Next, BakaSU, dan SUSFS diporting dari
-`Flopster101/flop_ginkgo_kernel` (base 4.14.357 ginkgo yang sama),
-bukan upstream GKI. Hook memakai **manual hook**, bukan kprobes
-(`CONFIG_KPROBES` tetap mati seperti kernel Bliss).
+KernelSU Next, BakaSU, and SUSFS are integrated via a selective port from
+`Flopster101/flop_ginkgo_kernel` (same ginkgo 4.14.357 base), not from GKI
+upstream. Hooks use **manual hook** mode, not kprobes (`CONFIG_KPROBES`
+remains disabled as in the Bliss kernel).
 
 ## Credits
 
-- [LineageOS](https://github.com/LineageOS/android_kernel_xiaomi_sm6125) — base kernel sm6125
-- [Qualcomm](https://www.qualcomm.com/) / Xiaomi — vendor kernel 4.14
-- [Flopster101](https://github.com/Flopster101/flop_ginkgo_kernel) — integrasi KSU Next / SukiSU-BakaSU / SUSFS untuk ginkgo 4.14, su_variants.Kconfig, hook manual
+- [LineageOS](https://github.com/LineageOS/android_kernel_xiaomi_sm6125) — sm6125 base kernel
+- [Qualcomm](https://www.qualcomm.com/) / Xiaomi — 4.14 vendor kernel
+- [Flopster101](https://github.com/Flopster101/flop_ginkgo_kernel) — KSU Next / SukiSU-BakaSU / SUSFS integration for ginkgo 4.14, su_variants.Kconfig, manual hooks
 - [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) — KernelSU Next
 - [Baka-SU/BakaSU](https://github.com/Baka-SU/BakaSU) — BakaSU (SukiSU Ultra / ReSukiSU lineage)
 - [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) — SUSFS
@@ -60,12 +62,13 @@ bukan upstream GKI. Hook memakai **manual hook**, bukan kprobes
 
 ## Status
 
-- Ketiga varian (`vanilla`, `ksu-next`, `bakasu`) berhasil dikompilasi
-  di workspace ServerHive (21 Desember 2026 WIB): `Image.gz`, `trinket.dtb`
+- All three variants (`vanilla`, `ksu-next`, `bakasu`) compiled successfully
+  in the ServerHive workspace (December 21, 2026 WIB): `Image.gz`, `trinket.dtb`
   (SHA-256 `5b23385cba575c48a41c332d100557b3d62e29a604bed3619fb03aadd89effa2`),
-  dan 3 modul dengan vermagic sesuai `LOCALVERSION` masing-masing.
-- Varian `ksu-next` memakai KernelSU Next `v3.4.2-legacy` fallback +
-  SUSFS `v2.4.0`; `bakasu` memakai BakaSU `v4.2.0-rc3` + SUSFS `v2.4.0`.
-  Semua hook manual BakaSU/KSU Next lolos pemeriksaan build.
-- Belum diverifikasi boot, flash, root, atau SUSFS di perangkat `ginkgo`
-  fisik. Jangan anggap KSU/SUSFS/Leica berfungsi sebelum uji hardware.
+  and 3 modules with vermagic matching each `LOCALVERSION`.
+- The `ksu-next` variant uses KernelSU Next `v3.4.2-legacy` fallback +
+  SUSFS `v2.4.0`; `bakasu` uses BakaSU `v4.2.0-rc3` + SUSFS `v2.4.0`.
+  All BakaSU/KSU Next manual hook checks passed during the build.
+- Boot, flash, root, and SUSFS behavior have not been verified on physical
+  `ginkgo` hardware. Do not assume KSU/SUSFS/Leica work until hardware testing
+  is performed.
